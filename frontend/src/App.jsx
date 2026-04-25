@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { API_BASE_URL, postBfhl } from "./api/bfhlApi";
+import { API_BASE_URL, postBfhl, warmUpApi } from "./api/bfhlApi";
 import ErrorMessage from "./components/ErrorMessage";
 import Header from "./components/Header";
 import HierarchyCard from "./components/HierarchyCard";
@@ -14,8 +14,42 @@ function App() {
   const [response, setResponse] = useState(null);
   const [errorState, setErrorState] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isWarmingUp, setIsWarmingUp] = useState(false);
 
   const parsedEntries = parseInput(inputValue);
+
+  useEffect(() => {
+    let isActive = true;
+
+    const primeBackend = async () => {
+      setIsWarmingUp(true);
+      await warmUpApi();
+
+      if (isActive) {
+        setIsWarmingUp(false);
+      }
+    };
+
+    const handleWindowFocus = () => {
+      void primeBackend();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void primeBackend();
+      }
+    };
+
+    void primeBackend();
+    window.addEventListener("focus", handleWindowFocus);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      isActive = false;
+      window.removeEventListener("focus", handleWindowFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -23,6 +57,7 @@ function App() {
     setErrorState(null);
 
     try {
+      await warmUpApi();
       const payload = { data: parsedEntries };
       const nextResponse = await postBfhl(payload);
       setResponse(nextResponse);
@@ -64,6 +99,7 @@ function App() {
               onFillSample={handleFillSample}
               onReset={handleReset}
               isLoading={isLoading}
+              isWarmingUp={isWarmingUp}
               parsedCount={parsedEntries.length}
             />
 
@@ -192,4 +228,3 @@ function App() {
 }
 
 export default App;
-

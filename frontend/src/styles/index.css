@@ -118,6 +118,12 @@ pre {
   line-height: 1.6;
 }
 
+.input-hint-status {
+  color: var(--primary-strong);
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+
 .eyebrow,
 .section-label {
   margin: 0;

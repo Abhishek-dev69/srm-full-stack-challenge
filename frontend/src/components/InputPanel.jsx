@@ -7,6 +7,7 @@ function InputPanel({
   onFillSample,
   onReset,
   isLoading,
+  isWarmingUp,
   parsedCount,
 }) {
   return (
@@ -39,6 +40,12 @@ function InputPanel({
           ignored in the frontend preview, while backend validation handles the submitted payload safely.
         </p>
 
+        {isWarmingUp ? (
+          <p className="input-hint input-hint-status">
+            Waking the hosted backend in the background so the first request returns faster.
+          </p>
+        ) : null}
+
         <div className="button-row">
           <LoadingButton type="submit" isLoading={isLoading} className="button-primary">
             Run hierarchy analysis
@@ -56,4 +63,3 @@ function InputPanel({
 }
 
 export default InputPanel;
-
